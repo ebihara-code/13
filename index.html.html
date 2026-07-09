@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「幼児と健康」保育計画</title>
+<style>
+  :root{
+    --desk:#E7EBED; --paper:#FBFBF9; --ink:#1C2A31; --blue:#274A5C;
+    --rule:#CAD2D6; --ochre:#B77518; --muted:#64717A;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    min-height:100vh; background:var(--desk); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans JP","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased; padding:28px 16px 48px;
+    display:flex; justify-content:center;
+  }
+  .sheet{
+    width:100%; max-width:900px; background:var(--paper);
+    border:1px solid var(--rule); border-radius:5px;
+    box-shadow:0 8px 30px rgba(28,42,49,.10); overflow:hidden;
+    animation:sheetIn .4s ease both;
+  }
+  @keyframes sheetIn{ from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+  .head{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 22px; background:var(--blue); color:#EAF0F3; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:11px; }
+  .lock{ display:flex; align-items:center; gap:7px; font-size:.72rem; letter-spacing:.12em;
+         color:#CFE0E7; text-transform:uppercase; font-weight:600; }
+  .lock svg{ width:15px; height:15px; display:block; }
+  .title{ font-size:1.06rem; font-weight:600; letter-spacing:.02em; }
+  .fields{ display:flex; gap:14px; flex-wrap:wrap; }
+  .field{ display:flex; align-items:center; gap:7px; }
+  .field label{ font-size:.75rem; color:#BFD4DD; white-space:nowrap; }
+  .field input{
+    font:inherit; font-size:.86rem; background:rgba(255,255,255,.94); color:var(--ink);
+    border:1px solid rgba(255,255,255,.25); border-radius:4px; padding:5px 9px; width:112px;
+  }
+  .field input:focus{ outline:2px solid #A9C6D3; outline-offset:1px; }
+
+  .notice{
+    padding:9px 22px; font-size:.78rem; color:var(--muted);
+    background:#F1F3F2; border-bottom:1px solid var(--rule);
+    display:flex; align-items:center; gap:8px;
+  }
+  .notice svg{ width:14px; height:14px; flex:0 0 auto; color:var(--blue); }
+
+  /* 担当テーマ row */
+  .theme{
+    display:flex; align-items:center; gap:12px; padding:14px 22px;
+    border-bottom:1px solid var(--rule); background:#F7F8F6;
+  }
+  .theme label{ font-size:.9rem; font-weight:600; color:var(--blue); white-space:nowrap; }
+  .theme input{
+    font:inherit; font-size:.98rem; flex:1; color:var(--ink);
+    background:var(--paper); border:1px solid var(--rule); border-radius:4px; padding:8px 11px;
+  }
+  .theme input:focus{ outline:2px solid #A9C6D3; outline-offset:1px; }
+
+  /* writing sections */
+  .section-label{
+    padding:16px 22px 6px; font-size:1rem; font-weight:600; color:var(--ink);
+    display:flex; align-items:baseline; gap:9px;
+  }
+  .section-label .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff;
+    font-size:.78rem; flex:0 0 auto;
+  }
+  .answer-wrap{ position:relative; background:var(--paper); border-bottom:1px solid var(--rule); }
+  .answer-wrap:last-of-type{ border-bottom:0; }
+  .margin{ position:absolute; top:0; bottom:0; left:26px; width:1px; background:var(--rule); pointer-events:none; }
+  .answer{
+    display:block; width:100%; resize:vertical; border:0; outline:0; background:transparent;
+    color:var(--ink); font:inherit; font-size:1.02rem; line-height:1.9; padding:10px 24px 22px 40px;
+  }
+  .answer.tall{ min-height:34vh; }
+  .answer.short{ min-height:20vh; }
+  .answer::placeholder{ color:#AAB4BA; }
+  .answer-wrap:focus-within .margin{ background:#AEBAC0; }
+  .answer-wrap.reject .margin{ background:var(--ochre); width:2px; box-shadow:0 0 6px rgba(183,117,24,.5); }
+  @media (prefers-reduced-motion: no-preference){
+    .answer-wrap.reject .margin{ animation:pulse .5s ease; }
+    @keyframes pulse{ 0%{opacity:.35} 50%{opacity:1} 100%{opacity:1} }
+  }
+
+  .foot{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:12px 22px; border-top:1px solid var(--rule); background:#F1F3F2; flex-wrap:wrap;
+  }
+  .counts{ font-size:.82rem; color:var(--muted); }
+  .counts b{ color:var(--ink); font-weight:600; }
+  .status{ font-size:.82rem; color:var(--muted); min-width:0; flex:1 1 240px; text-align:center; }
+  .status.warn{ color:var(--ochre); font-weight:600; }
+  .blocks{ font-size:.72rem; color:var(--muted); }
+  .save{
+    font:inherit; font-size:.85rem; font-weight:600; background:var(--blue); color:#fff;
+    border:0; border-radius:4px; padding:9px 16px; cursor:pointer;
+  }
+  .save:hover{ background:#1F3C4B; }
+  .save:focus{ outline:2px solid var(--ochre); outline-offset:2px; }
+
+  @media (max-width:560px){
+    body{ padding:14px 8px 32px; }
+    .head{ padding:14px 16px; }
+    .fields{ width:100%; } .field{ flex:1 1 46%; } .field input{ width:100%; }
+    .theme{ flex-wrap:wrap; } .theme label{ flex-basis:100%; }
+    .answer{ padding-left:34px; font-size:1rem; }
+    .foot{ padding:11px 16px; } .status{ order:3; flex-basis:100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="head">
+      <div class="brand">
+        <span class="lock" title="このページは施錠されています">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          施錠中
+        </span>
+        <span class="title">「幼児と健康」　保育計画</span>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="sid">学籍番号</label><input id="sid" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="name">氏名</label><input id="name" autocomplete="off" spellcheck="false"></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      このシートでは貼り付け・ドラッグ&amp;ドロップができません。自分で入力してください。
+    </div>
+
+    <div class="theme">
+      <label for="theme">担当テーマ</label>
+      <input id="theme" autocomplete="off" spellcheck="false" placeholder="担当するテーマを入力">
+    </div>
+
+    <div class="section-label"><span class="n">1</span>伸ばしたい子どもの力</div>
+    <div class="answer-wrap" data-wrap="s1">
+      <div class="margin"></div>
+      <textarea class="answer short" id="s1" placeholder="伸ばしたい子どもの力を書いてください。" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+
+    <div class="section-label"><span class="n">2</span>保育計画</div>
+    <div class="answer-wrap" data-wrap="s2">
+      <div class="margin"></div>
+      <textarea class="answer tall" id="s2" placeholder="保育計画を書いてください。" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+
+    <div class="foot">
+      <div class="counts">文字数 <b id="chars">0</b>　語数 <b id="words">0</b></div>
+      <div class="status" id="status">状態: 施錠中</div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span class="blocks" id="blocks">貼り付けブロック 0 回</span>
+        <button class="save" id="save">記入内容を保存（.txt）</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = function(id){ return document.getElementById(id); };
+  const sid=$("sid"), name=$("name"), theme=$("theme"), s1=$("s1"), s2=$("s2");
+  const status=$("status"), charsEl=$("chars"), wordsEl=$("words"), blocksEl=$("blocks");
+  const wraps = document.querySelectorAll(".answer-wrap");
+
+  /* --- safe storage: works when self-hosted, silently disabled in sandboxes --- */
+  const KEY="hoiku_plan_autosave_v1";
+  function storeGet(){ try{ return localStorage.getItem(KEY);}catch(e){ return null; } }
+  function storeSet(v){ try{ localStorage.setItem(KEY,v);}catch(e){} }
+  function storeDel(){ try{ localStorage.removeItem(KEY);}catch(e){} }
+
+  /* --- counts (両記述欄の合計) --- */
+  function updateCounts(){
+    const t = (s1.value||"") + (s2.value||"");
+    charsEl.textContent = [...t].length;
+    const w = (s1.value.trim()+" "+s2.value.trim()).trim();
+    wordsEl.textContent = w ? w.split(/\s+/).length : 0;
+  }
+
+  /* --- rejected-paste feedback --- */
+  let blockCount=0, rejectTimer=null;
+  function reject(wrap){
+    blockCount++;
+    blocksEl.textContent = "貼り付けブロック " + blockCount + " 回";
+    status.textContent = "貼り付けは無効です — 自分で入力してください";
+    status.classList.add("warn");
+    if(wrap){ wrap.classList.remove("reject"); void wrap.offsetWidth; wrap.classList.add("reject"); }
+    clearTimeout(rejectTimer);
+    rejectTimer = setTimeout(function(){
+      wraps.forEach(function(w){ w.classList.remove("reject"); });
+      status.classList.remove("warn");
+      status.textContent = "状態: 施錠中";
+    }, 2000);
+  }
+
+  /* --- attach paste/drop blockers to a field --- */
+  function attachBlock(el, wrap){
+    el.addEventListener("paste",    function(e){ e.preventDefault(); e.stopPropagation(); reject(wrap); });
+    el.addEventListener("drop",     function(e){ e.preventDefault(); e.stopPropagation(); reject(wrap); });
+    el.addEventListener("dragover", function(e){ e.preventDefault(); });
+    el.addEventListener("beforeinput", function(e){
+      if(e.inputType==="insertFromPaste"||e.inputType==="insertFromPasteAsQuotation"||e.inputType==="insertFromDrop"){
+        e.preventDefault(); reject(wrap);
+      }
+    });
+  }
+  const w1 = document.querySelector('[data-wrap="s1"]');
+  const w2 = document.querySelector('[data-wrap="s2"]');
+  attachBlock(s1, w1); attachBlock(s2, w2);
+  attachBlock(sid, null); attachBlock(name, null); attachBlock(theme, null);
+  // document-level catch-all (won't double-fire: fields above stop propagation)
+  document.addEventListener("paste", function(e){ e.preventDefault(); reject(null); });
+  document.addEventListener("drop",  function(e){ e.preventDefault(); });
+  document.addEventListener("dragover", function(e){ e.preventDefault(); });
+
+  /* --- autosave (debounced) --- */
+  let saveTimer=null;
+  function persist(){
+    storeSet(JSON.stringify({ sid:sid.value, name:name.value, theme:theme.value, s1:s1.value, s2:s2.value, at:Date.now() }));
+  }
+  function onInput(){ updateCounts(); clearTimeout(saveTimer); saveTimer=setTimeout(persist,600); }
+  [sid,name,theme,s1,s2].forEach(function(el){ el.addEventListener("input", onInput); });
+
+  /* --- restore previous work (crash recovery, self-hosted only) --- */
+  (function restore(){
+    const raw=storeGet(); if(!raw) return;
+    let d; try{ d=JSON.parse(raw);}catch(e){ return; }
+    if(!d) return;
+    const hasText = (d.s1&&d.s1.trim())||(d.s2&&d.s2.trim())||(d.theme&&d.theme.trim());
+    if(!hasText) return;
+    if(s1.value.trim()||s2.value.trim()) return;
+    if(window.confirm("前回の入力が見つかりました。復元しますか？")){
+      sid.value=d.sid||""; name.value=d.name||""; theme.value=d.theme||"";
+      s1.value=d.s1||""; s2.value=d.s2||"";
+    } else { storeDel(); }
+    updateCounts();
+  })();
+
+  /* --- warn before leaving with unsaved text --- */
+  window.addEventListener("beforeunload", function(e){
+    if(s1.value.trim()||s2.value.trim()||theme.value.trim()){ e.preventDefault(); e.returnValue=""; }
+  });
+
+  /* --- save to .txt (worksheet layout) --- */
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function stamp(){ const d=new Date(); return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes()); }
+  function clean(s){ return (s||"").replace(/[\\/:*?"<>|\s]+/g,"_").replace(/^_+|_+$/g,""); }
+
+  $("save").addEventListener("click", function(){
+    const now=new Date();
+    const readable=now.getFullYear()+"/"+pad(now.getMonth()+1)+"/"+pad(now.getDate())+" "+pad(now.getHours())+":"+pad(now.getMinutes());
+    const out =
+      "「幼児と健康」　保育計画\n" +
+      "学籍番号: " + (sid.value||"") + "\n" +
+      "氏名: " + (name.value||"") + "\n" +
+      "担当テーマ: " + (theme.value||"") + "\n" +
+      "保存日時: " + readable + "\n" +
+      "文字数: " + charsEl.textContent + "　語数: " + wordsEl.textContent + "\n" +
+      "========================================\n\n" +
+      "1. 伸ばしたい子どもの力\n" +
+      "----------------------------------------\n" +
+      (s1.value||"") + "\n\n" +
+      "2. 保育計画\n" +
+      "----------------------------------------\n" +
+      (s2.value||"") + "\n";
+    const blob=new Blob([out],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="保育計画_"+(clean(sid.value)||"学籍番号")+"_"+(clean(name.value)||"氏名")+"_"+stamp()+".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    status.textContent="記入内容を保存しました（"+readable+"）";
+    setTimeout(function(){ if(!status.classList.contains("warn")) status.textContent="状態: 施錠中"; },2500);
+  });
+
+  updateCounts();
+})();
+</script>
+</body>
+</html>
